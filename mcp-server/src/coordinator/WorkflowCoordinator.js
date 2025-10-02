@@ -1,3 +1,5 @@
+const ModelContext = require('../models/ModelContext');
+
 class WorkflowCoordinator {
   constructor(roleManager, aiModelManager) {
     this.roleManager = roleManager;
@@ -7,12 +9,14 @@ class WorkflowCoordinator {
 
   async executeWorkflow(projectDescription) {
     console.log('Starting workflow execution for:', projectDescription);
+    const modelContext = new ModelContext();
     
     try {
       // Step 1: Have the Project Manager create a project plan
       const projectPlan = await this.roleManager.assignTaskToRole(
         'projectManager',
         `Create a detailed project plan for: ${projectDescription}`,
+        modelContext,
         { phase: 'planning' }
       );
       
@@ -22,6 +26,7 @@ class WorkflowCoordinator {
       const architecture = await this.roleManager.assignTaskToRole(
         'architect',
         `Based on this project plan, design a system architecture: ${projectPlan.response}`,
+        modelContext,
         { phase: 'architecture' }
       );
       
@@ -33,6 +38,7 @@ class WorkflowCoordinator {
         `Review this project plan and architecture. Approve or suggest changes:
          Project Plan: ${projectPlan.response}
          Architecture: ${architecture.response}`,
+        modelContext,
         { phase: 'approval' }
       );
       
@@ -45,6 +51,7 @@ class WorkflowCoordinator {
          Project Plan: ${projectPlan.response}
          Architecture: ${architecture.response}
          Approval: ${approval.response}`,
+        modelContext,
         { phase: 'implementation' }
       );
       
@@ -55,6 +62,7 @@ class WorkflowCoordinator {
         'qaEngineer',
         `Test this implementation and report any issues:
          Implementation: ${implementation.response}`,
+        modelContext,
         { phase: 'testing' }
       );
       
@@ -65,6 +73,7 @@ class WorkflowCoordinator {
         'cybersecurityAnalyst',
         `Review this implementation for security vulnerabilities:
          Implementation: ${implementation.response}`,
+        modelContext,
         { phase: 'security' }
       );
       
@@ -75,6 +84,7 @@ class WorkflowCoordinator {
         'uiUxDesigner',
         `Optimize the user interface and experience for this implementation:
          Implementation: ${implementation.response}`,
+        modelContext,
         { phase: 'uiux' }
       );
       
@@ -85,6 +95,7 @@ class WorkflowCoordinator {
         'seoManager',
         `Optimize this implementation for search engines:
          Implementation: ${implementation.response}`,
+        modelContext,
         { phase: 'seo' }
       );
       
@@ -145,26 +156,29 @@ class WorkflowCoordinator {
     };
   }
   
-  async coordinateRoles(role1, task1, role2, task2, context = {}) {
+  async coordinateRoles(role1, task1, role2, task2, taskContext = {}) {
     // Coordinate between two roles for collaborative work
     console.log(`Coordinating between ${role1} and ${role2}`);
+    const modelContext = new ModelContext();
     
     try {
       // Assign tasks to both roles
-      const result1 = await this.roleManager.assignTaskToRole(role1, task1, context);
-      const result2 = await this.roleManager.assignTaskToRole(role2, task2, context);
+      const result1 = await this.roleManager.assignTaskToRole(role1, task1, modelContext, taskContext);
+      const result2 = await this.roleManager.assignTaskToRole(role2, task2, modelContext, taskContext);
       
       // Have them review each other's work
       const review1 = await this.roleManager.assignTaskToRole(
         role1,
         `Review this work from ${role2} and provide feedback: ${result2.response}`,
-        { ...context, phase: 'review' }
+        modelContext,
+        { ...taskContext, phase: 'review' }
       );
       
       const review2 = await this.roleManager.assignTaskToRole(
         role2,
         `Review this work from ${role1} and provide feedback: ${result1.response}`,
-        { ...context, phase: 'review' }
+        modelContext,
+        { ...taskContext, phase: 'review' }
       );
       
       // Consolidate the results
@@ -175,7 +189,8 @@ class WorkflowCoordinator {
          Work 2 (${role2}): ${result2.response}
          Review 1: ${review1.response}
          Review 2: ${review2.response}`,
-        { ...context, phase: 'consolidation' }
+        modelContext,
+        { ...taskContext, phase: 'consolidation' }
       );
       
       return {

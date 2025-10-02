@@ -1,6 +1,7 @@
 const OpenAIClient = require('../api/OpenAIClient');
 const GeminiClient = require('../api/GeminiClient');
 const GLMClient = require('../api/GLMClient');
+const ModelContext = require('./ModelContext');
 
 class AIModelManager {
   constructor(config) {
@@ -42,7 +43,8 @@ class AIModelManager {
     // Create a generic client for models that don't have specific implementations
     return {
       name: modelConfig.name,
-      generateResponse: async (prompt) => {
+      generateResponse: async (context, options) => {
+        const prompt = context.getHistory().map(h => h.content).join('\n');
         console.log(`Sending request to ${modelConfig.name}: ${prompt}`);
         return `Response from ${modelConfig.name} for prompt: ${prompt}`;
       }
@@ -53,7 +55,7 @@ class AIModelManager {
     return this.models.get(modelKey);
   }
 
-  async sendRequestToModel(modelKey, prompt, options = {}) {
+  async sendRequestToModel(modelKey, context, options = {}) {
     const model = this.getModel(modelKey);
     if (!model) {
       throw new Error(`Model ${modelKey} not found`);
@@ -61,7 +63,7 @@ class AIModelManager {
 
     try {
       // Use the specific client's generateResponse method
-      const response = await model.client.generateResponse(prompt, options);
+      const response = await model.client.generateResponse(context, options);
       return response;
     } catch (error) {
       console.error(`Error sending request to ${modelKey}:`, error);

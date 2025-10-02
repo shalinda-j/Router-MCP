@@ -10,6 +10,7 @@ const config = require('../configs/mcp.config.js');
 const AIModelManager = require('./models/AIModelManager.js');
 const RoleManager = require('./team/RoleManager.js');
 const WorkflowCoordinator = require('./coordinator/WorkflowCoordinator.js');
+const ModelContext = require('./models/ModelContext.js');
 
 const app = express();
 const PORT = config.server.port;
@@ -104,7 +105,8 @@ app.post('/api/roles/:roleKey/task', async (req, res) => {
       return res.status(400).json({ error: 'Task is required' });
     }
     
-    const result = await roleManager.assignTaskToRole(roleKey, task, context);
+    const modelContext = new ModelContext();
+    const result = await roleManager.assignTaskToRole(roleKey, task, modelContext, context);
     res.json(result);
   } catch (error) {
     console.error('Task assignment error:', error);

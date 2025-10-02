@@ -1,3 +1,5 @@
+const ModelContext = require('../models/ModelContext');
+
 class RoleManager {
   constructor(config, aiModelManager) {
     this.config = config;
@@ -22,14 +24,15 @@ class RoleManager {
     return this.roles.get(roleKey);
   }
 
-  async assignTaskToRole(roleKey, task, context = {}) {
+  async assignTaskToRole(roleKey, task, modelContext, taskContext = {}) {
     const role = this.getRole(roleKey);
     if (!role) {
       throw new Error(`Role ${roleKey} not found`);
     }
 
     // Create a prompt that includes role context and task
-    const prompt = this.createRolePrompt(role, task, context);
+    const prompt = this.createRolePrompt(role, task, taskContext);
+    modelContext.addMessage('user', prompt);
     
     // Set model-specific options based on the role
     const options = this.getModelOptionsForRole(roleKey);
@@ -38,10 +41,12 @@ class RoleManager {
       // Send request to the model assigned to this role
       const response = await this.aiModelManager.sendRequestToModel(
         role.model, 
-        prompt, 
+        modelContext,
         options
       );
       
+      modelContext.addMessage('assistant', response);
+
       return {
         role: roleKey,
         roleName: role.name,
@@ -53,7 +58,7 @@ class RoleManager {
     }
   }
 
-  createRolePrompt(role, task, context) {
+  createRolePrompt(role, task, taskContext) {
     // Create a detailed prompt that includes role context
     return `
       You are a ${role.name}.
@@ -62,7 +67,7 @@ class RoleManager {
       Task to complete: ${task}
       
       Context information:
-      ${JSON.stringify(context, null, 2)}
+      ${JSON.stringify(taskContext, null, 2)}
       
       Please provide your response as a ${role.name} addressing this task.
     `;
