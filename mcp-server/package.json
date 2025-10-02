@@ -1,0 +1,33 @@
+{
+  "name": "mcp-server",
+  "version": "1.0.0",
+  "description": "Multi-Model Control Plane Server for coordinating AI models in software development",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest"
+  },
+  "keywords": [
+    "ai",
+    "mcp",
+    "control-plane",
+    "multi-model",
+    "software-development"
+  ],
+  "author": "Shalinda Jayasinghe",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.1.3",
+    "axios": "^1.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "openai": "^4.20.0",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.1"
+  }
+}

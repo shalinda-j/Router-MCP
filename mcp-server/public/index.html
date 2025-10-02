@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Server Interface</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        textarea, input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .hidden {
+            display: none;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #e9ecef;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        .tab.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Multi-Model Control Plane (MCP) Server</h1>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('workflow')">Workflow</div>
+            <div class="tab" onclick="switchTab('coordinate')">Coordinate</div>
+            <div class="tab" onclick="switchTab('roles')">Roles</div>
+        </div>
+        
+        <div id="workflow" class="tab-content active">
+            <h2>Execute Workflow</h2>
+            <div class="form-group">
+                <label for="projectDescription">Project Description:</label>
+                <textarea id="projectDescription" rows="4" placeholder="Describe the project you want to build..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="iterative"> Iterative Workflow
+                </label>
+            </div>
+            <div class="form-group hidden" id="iterationsGroup">
+                <label for="iterations">Iterations:</label>
+                <input type="number" id="iterations" min="1" max="10" value="3">
+            </div>
+            <button onclick="executeWorkflow()">Execute Workflow</button>
+        </div>
+        
+        <div id="coordinate" class="tab-content">
+            <h2>Coordinate Roles</h2>
+            <div class="form-group">
+                <label for="role1">Role 1:</label>
+                <select id="role1">
+                    <option value="teamLead">Team Lead</option>
+                    <option value="projectManager">Project Manager</option>
+                    <option value="softwareEngineer">Software Engineer</option>
+                    <option value="qaEngineer">QA Engineer</option>
+                    <option value="architect">Architect</option>
+                    <option value="uiUxDesigner">UI/UX Designer</option>
+                    <option value="cybersecurityAnalyst">Cybersecurity Analyst</option>
+                    <option value="seoManager">SEO Manager</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="task1">Task 1:</label>
+                <textarea id="task1" rows="2" placeholder="Task for role 1..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="role2">Role 2:</label>
+                <select id="role2">
+                    <option value="teamLead">Team Lead</option>
+                    <option value="projectManager">Project Manager</option>
+                    <option value="softwareEngineer">Software Engineer</option>
+                    <option value="qaEngineer">QA Engineer</option>
+                    <option value="architect">Architect</option>
+                    <option value="uiUxDesigner">UI/UX Designer</option>
+                    <option value="cybersecurityAnalyst">Cybersecurity Analyst</option>
+                    <option value="seoManager">SEO Manager</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="task2">Task 2:</label>
+                <textarea id="task2" rows="2" placeholder="Task for role 2..."></textarea>
+            </div>
+            <button onclick="coordinateRoles()">Coordinate Roles</button>
+        </div>
+        
+        <div id="roles" class="tab-content">
+            <h2>Available Roles</h2>
+            <div id="rolesList">Loading roles...</div>
+        </div>
+        
+        <div id="result" class="result hidden"></div>
+    </div>
+
+    <script>
+        // Switch between tabs
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Load roles if roles tab is selected
+            if (tabName === 'roles') {
+                loadRoles();
+            }
+        }
+        
+        // Toggle iterations input based on checkbox
+        document.getElementById('iterative').addEventListener('change', function() {
+            const iterationsGroup = document.getElementById('iterationsGroup');
+            if (this.checked) {
+                iterationsGroup.classList.remove('hidden');
+            } else {
+                iterationsGroup.classList.add('hidden');
+            }
+        });
+        
+        // Execute workflow
+        async function executeWorkflow() {
+            const projectDescription = document.getElementById('projectDescription').value;
+            const iterative = document.getElementById('iterative').checked;
+            const iterations = document.getElementById('iterations').value;
+            
+            if (!projectDescription) {
+                alert('Please enter a project description');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                let response;
+                if (iterative) {
+                    response = await fetch('/api/workflow/iterative', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            projectDescription: projectDescription,
+                            iterations: parseInt(iterations)
+                        })
+                    });
+                } else {
+                    response = await fetch('/api/workflow', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            projectDescription: projectDescription
+                        })
+                    });
+                }
+                
+                const result = await response.json();
+                showResult(JSON.stringify(result, null, 2));
+            } catch (error) {
+                showError('Error executing workflow: ' + error.message);
+            }
+        }
+        
+        // Coordinate roles
+        async function coordinateRoles() {
+            const role1 = document.getElementById('role1').value;
+            const task1 = document.getElementById('task1').value;
+            const role2 = document.getElementById('role2').value;
+            const task2 = document.getElementById('task2').value;
+            
+            if (!task1 || !task2) {
+                alert('Please enter tasks for both roles');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/coordinate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        role1: role1,
+                        task1: task1,
+                        role2: role2,
+                        task2: task2
+                    })
+                });
+                
+                const result = await response.json();
+                showResult(JSON.stringify(result, null, 2));
+            } catch (error) {
+                showError('Error coordinating roles: ' + error.message);
+            }
+        }
+        
+        // Load roles
+        async function loadRoles() {
+            try {
+                const response = await fetch('/api/roles');
+                const roles = await response.json();
+                
+                let rolesHtml = '<ul>';
+                roles.forEach(role => {
+                    rolesHtml += `<li><strong>${role.name}</strong> - ${role.description} (using ${role.model})</li>`;
+                });
+                rolesHtml += '</ul>';
+                
+                document.getElementById('rolesList').innerHTML = rolesHtml;
+            } catch (error) {
+                document.getElementById('rolesList').innerHTML = 'Error loading roles: ' + error.message;
+            }
+        }
+        
+        // Show loading state
+        function showLoading() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = 'Processing... Please wait.';
+        }
+        
+        // Show result
+        function showResult(result) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = result;
+        }
+        
+        // Show error
+        function showError(error) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = 'Error: ' + error;
+        }
+        
+        // Load roles on page load
+        window.onload = function() {
+            loadRoles();
+        };
+    </script>
+</body>
+</html>
