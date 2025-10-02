@@ -2,6 +2,10 @@
 
 A control plane server that coordinates multiple AI models to automate software development with specialized roles.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Node.js](https://img.shields.io/badge/Node.js-14%2B-blue.svg)](https://nodejs.org/)
+[![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 ## Overview
 
 The MCP Server is designed to orchestrate multiple AI models (ChatGPT, GLM, Gemini, etc.) to work together in a software development process. Each AI model is assigned a specific role (Team Lead, Project Manager, Software Engineer, etc.) and they collaborate to complete software projects automatically.
@@ -104,6 +108,16 @@ See `docs/architecture.md` for detailed architecture information.
 - `docs/architecture.md` - System architecture details
 - `docs/api-setup.md` - API key configuration guide
 - `docs/architecture-diagram.md` - Visual architecture diagram
+
+## Contributing
+
+We welcome contributions from the community! Please read our [CONTRIBUTING.md](CONTRIBUTING.md) for details on how to submit pull requests, report issues, and contribute to the project.
+
+Please also follow our [Code of Conduct](CODE_OF_CONDUCT.md) in all interactions with the project.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## Future Enhancements
 
